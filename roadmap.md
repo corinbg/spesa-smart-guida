@@ -1,4 +1,4 @@
-- [ ] Rimuovere Menu e aprire Spesa all’avvio.
-- [ ] Archiviare la spesa con totale facoltativo dello scontrino.
-- [ ] Mostrare importi e riepilogo mensile nello Storico.
-- [ ] Verificare salvataggio, lettura e navigazione.
+- [x] Rimuovere Menu e aprire Spesa all’avvio.
+- [x] Archiviare la spesa con totale facoltativo dello scontrino.
+- [x] Mostrare importi e riepilogo mensile nello Storico.
+- [x] Verificare importi, dialogo, lettura e navigazione senza archiviare la lista reale.

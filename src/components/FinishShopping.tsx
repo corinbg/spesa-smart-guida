@@ -52,7 +52,7 @@ export function FinishShopping({ supermarket, onArchived }: { supermarket?: stri
           <div className="space-y-2">
             <Label htmlFor="receipt-total">Totale (€) · facoltativo</Label>
             <Input id="receipt-total" inputMode="decimal" placeholder="64,80" value={total}
-              onChange={(e) => setTotal(e.target.value)} disabled={archive.isPending} autoFocus
+              onChange={(e) => { setTotal(e.target.value); setError(""); }} disabled={archive.isPending} autoFocus
               aria-invalid={Boolean(error)} aria-describedby={error ? "receipt-error" : undefined} />
             {error && <p id="receipt-error" role="alert" className="text-sm text-destructive">{error}</p>}
           </div>
