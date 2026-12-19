@@ -9,7 +9,7 @@ function gatewayErrorMessage(code: string): string {
   if (code === "rate_limited") {
     return "Il servizio AI è momentaneamente occupato. Attendi un poco e riprova.";
   }
-  return "Non riesco a calcolare la stima in questo momento. Riprova tra poco.";
+  return "Non riesco a calcolare il confronto in questo momento. Riprova tra poco.";
 }
 
 export const estimateShoppingTotal = createServerFn({ method: "POST" })
@@ -24,11 +24,11 @@ export const estimateShoppingTotal = createServerFn({ method: "POST" })
           {
             role: "system",
             content:
-              "Stimi il costo complessivo di una lista della spesa nei supermercati italiani. Usa prezzi medi plausibili per il punto vendita indicato, interpretando con cautela le quantità. Non inventare sconti o prezzi in tempo reale. Restituisci un solo totale complessivo in centesimi di euro, senza prezzi dei singoli articoli.",
+              "Stimi il costo complessivo della stessa lista della spesa presso Esselunga, Iperal, Coop, Conad e Lidl a Treviglio o dintorni. Usa prezzi medi plausibili e coerenti per ciascuna insegna, interpretando con cautela le quantità. Non inventare sconti o prezzi in tempo reale. Restituisci un totale complessivo per ogni insegna, senza prezzi dei singoli articoli. Per ogni insegna indica anche l'affluenza tipica prevista nel giorno e nell'ora forniti usando solo bassa, media o alta. Non hai dati di affluenza in tempo reale: formula una previsione prudente basata sulle abitudini di frequenza dei supermercati, senza presentarla come una misurazione.",
           },
           {
             role: "user",
-            content: `Calcola una stima realistica del totale per questa spesa presso ${data.supermercato} a Treviglio o dintorni. Se una quantità manca, ipotizza una confezione o una quantità abituale. Prodotti: ${JSON.stringify(data.prodotti)}. Rispondi soltanto con il JSON richiesto.`,
+            content: `Confronta una stima realistica del totale per questa spesa in tutti e cinque i supermercati indicati. Il supermercato selezionato è ${data.supermercato}. Il momento locale da valutare per l'affluenza è ${data.giorno} alle ${data.ora}, fuso Europe/Rome. Se una quantità manca, ipotizza una confezione o una quantità abituale. Prodotti: ${JSON.stringify(data.prodotti)}. Rispondi soltanto con il JSON richiesto, con esattamente una voce per ciascuna delle cinque insegne.`,
           },
         ],
         reasoning: { effort: "low" },
@@ -36,18 +36,38 @@ export const estimateShoppingTotal = createServerFn({ method: "POST" })
         text: {
           format: {
             type: "json_schema",
-            name: "stima_totale_spesa",
+            name: "stima_confronto_spesa",
             strict: true,
             schema: {
               type: "object",
               properties: {
-                totale_centesimi: {
-                  type: "integer",
-                  minimum: 0,
-                  maximum: 1000000,
+                negozi: {
+                  type: "array",
+                  minItems: 5,
+                  maxItems: 5,
+                  items: {
+                    type: "object",
+                    properties: {
+                      supermercato: {
+                        type: "string",
+                        enum: ["Esselunga", "Iperal", "Coop", "Conad", "Lidl"],
+                      },
+                      totale_centesimi: {
+                        type: "integer",
+                        minimum: 0,
+                        maximum: 1000000,
+                      },
+                      affluenza: {
+                        type: "string",
+                        enum: ["bassa", "media", "alta"],
+                      },
+                    },
+                    required: ["supermercato", "totale_centesimi", "affluenza"],
+                    additionalProperties: false,
+                  },
                 },
               },
-              required: ["totale_centesimi"],
+              required: ["negozi"],
               additionalProperties: false,
             },
           },
@@ -64,14 +84,14 @@ export const estimateShoppingTotal = createServerFn({ method: "POST" })
       if (refusal) {
         return {
           ok: false as const,
-          error: "L’AI non ha potuto stimare questa lista. Controlla i prodotti e riprova.",
+          error: "L’AI non ha potuto confrontare questa lista. Controlla i prodotti e riprova.",
         };
       }
 
       return { ok: true as const, ...parseEstimateOutput(output) };
     } catch (error) {
       if (error instanceof GatewayError) {
-        console.error("Stima AI non riuscita", {
+        console.error("Confronto AI non riuscito", {
           code: error.code,
           httpStatus: error.httpStatus,
           outcome: error.outcome,
@@ -82,7 +102,7 @@ export const estimateShoppingTotal = createServerFn({ method: "POST" })
         return { ok: false as const, error: gatewayErrorMessage(error.code) };
       }
 
-      console.error("Risposta di stima AI non valida", error instanceof Error ? error.message : "Errore sconosciuto");
+      console.error("Risposta di confronto AI non valida", error instanceof Error ? error.message : "Errore sconosciuto");
       return {
         ok: false as const,
         error: "La risposta AI non è leggibile. Riprova senza modificare la lista.",

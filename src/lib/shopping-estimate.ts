@@ -8,6 +8,21 @@ export const SUPERMARKET_OPTIONS = [
   "Lidl",
 ] as const;
 
+export const CROWD_LEVELS = ["bassa", "media", "alta"] as const;
+
+const momentSchema = z.object({
+  giorno: z.enum([
+    "lunedì",
+    "martedì",
+    "mercoledì",
+    "giovedì",
+    "venerdì",
+    "sabato",
+    "domenica",
+  ]),
+  ora: z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/),
+});
+
 export const estimateInputSchema = z.object({
   supermercato: z.enum(SUPERMARKET_OPTIONS),
   prodotti: z
@@ -20,15 +35,66 @@ export const estimateInputSchema = z.object({
     )
     .min(1)
     .max(100),
+  giorno: momentSchema.shape.giorno,
+  ora: momentSchema.shape.ora,
 });
 
 const estimateOutputSchema = z.object({
-  totale_centesimi: z.number().int().nonnegative().max(1_000_000),
+  negozi: z
+    .array(
+      z.object({
+        supermercato: z.enum(SUPERMARKET_OPTIONS),
+        totale_centesimi: z.number().int().nonnegative().max(1_000_000),
+        affluenza: z.enum(CROWD_LEVELS),
+      }),
+    )
+    .length(SUPERMARKET_OPTIONS.length),
 });
 
 export type EstimateInput = z.infer<typeof estimateInputSchema>;
+export type EstimateBaseInput = Pick<EstimateInput, "supermercato" | "prodotti">;
+export type ShoppingMoment = Pick<EstimateInput, "giorno" | "ora">;
+export type CrowdLevel = (typeof CROWD_LEVELS)[number];
+export type StoreEstimate = {
+  supermercato: EstimateInput["supermercato"];
+  totalCents: number;
+  crowd: CrowdLevel;
+};
 
-export function parseEstimateOutput(text: string): { totalCents: number } {
+export function getShoppingMoment(date: Date = new Date()): ShoppingMoment {
+  const parts = new Intl.DateTimeFormat("it-IT", {
+    timeZone: "Europe/Rome",
+    weekday: "long",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(date);
+  const part = (type: "weekday" | "hour" | "minute") =>
+    parts.find((entry) => entry.type === type)?.value ?? "";
+
+  return momentSchema.parse({
+    giorno: part("weekday"),
+    ora: `${part("hour")}:${part("minute")}`,
+  });
+}
+
+export function parseEstimateOutput(text: string): { stores: StoreEstimate[] } {
   const parsed = estimateOutputSchema.parse(JSON.parse(text));
-  return { totalCents: parsed.totale_centesimi };
+  const expectedStores = new Set<string>(SUPERMARKET_OPTIONS);
+  const returnedStores = new Set(parsed.negozi.map((store) => store.supermercato));
+
+  if (
+    returnedStores.size !== expectedStores.size ||
+    [...expectedStores].some((store) => !returnedStores.has(store))
+  ) {
+    throw new Error("La risposta deve contenere ogni supermercato una sola volta");
+  }
+
+  return {
+    stores: parsed.negozi.map((store) => ({
+      supermercato: store.supermercato,
+      totalCents: store.totale_centesimi,
+      crowd: store.affluenza,
+    })),
+  };
 }
