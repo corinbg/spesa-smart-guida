@@ -24,6 +24,7 @@ import {
 } from "@/lib/api";
 import { CATEGORIE, groupItemsByCategory } from "@/lib/categories";
 import { FinishShopping } from "@/components/FinishShopping";
+import { ShoppingEstimate } from "@/components/ShoppingEstimate";
 import { PageHeader } from "@/components/PageHeader";
 import { CategoryHeader } from "@/components/CategoryHeader";
 import { Button } from "@/components/ui/button";
@@ -49,9 +50,9 @@ import {
 export const Route = createFileRoute("/preparazione")({
   head: () => ({ meta: [
     { title: "Spesa — Spesa Smart" },
-    { name: "description", content: "Prepara la tua lista della spesa e archivia il totale dello scontrino." },
+    { name: "description", content: "Prepara la lista, stima il totale con AI e archivia lo scontrino." },
     { property: "og:title", content: "Spesa — Spesa Smart" },
-    { property: "og:description", content: "Prepara la tua lista della spesa e archivia il totale dello scontrino." },
+    { property: "og:description", content: "Prepara la lista, stima il totale con AI e archivia lo scontrino." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary_large_image" },
   ] }),
@@ -242,6 +243,8 @@ function PreparazionePage() {
           </form>
 
         </section>
+
+        <ShoppingEstimate items={items} />
 
         {/* Items list grouped by category */}
         <section>

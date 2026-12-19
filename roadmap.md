@@ -1,4 +1,3 @@
-- [x] Rimuovere Menu e aprire Spesa all’avvio.
-- [x] Archiviare la spesa con totale facoltativo dello scontrino.
-- [x] Mostrare importi e riepilogo mensile nello Storico.
-- [x] Verificare importi, dialogo, lettura e navigazione senza archiviare la lista reale.
+- [x] Aggiungere il selettore dei supermercati con Esselunga e Iperal in cima.
+- [x] Calcolare con AI un unico totale stimato dai prodotti attivi, senza prezzi per articolo.
+- [x] Verificare la stima reale e il cambio negozio senza modificare la lista attiva.
