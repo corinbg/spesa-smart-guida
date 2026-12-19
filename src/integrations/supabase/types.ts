@@ -20,21 +20,22 @@ export type Database = {
           giorno: string
           id: string
           image_url: string | null
-          pasti: Json
+          pasti: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           giorno: string
           id?: string
           image_url?: string | null
-          pasti?: Json
+          pasti?: NonNullable<Json>
         }
         Update: {
           created_at?: string
           giorno?: string
           id?: string
           image_url?: string | null
-          pasti?: Json
+          pasti?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -51,6 +52,7 @@ export type Database = {
           receipt_id: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           archived_at?: string | null
           categoria?: string | null
@@ -92,6 +94,7 @@ export type Database = {
           supermarket: string | null
           total_cents: number | null
         }
+        ComputedFields: never
         Insert: {
           archived_at?: string
           id?: string
