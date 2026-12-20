@@ -4,3 +4,5 @@
 - [x] Confrontare in un'unica risposta AI i totali degli altri supermercati.
 - [x] Mostrare per ogni negozio l'affluenza prevista a giorno e ora correnti, senza presentarla come dato live.
 - [x] Verificare confronto, ordinamento e aggiornamento nel browser senza modificare la lista attiva.
+- [x] Revocare l’accesso pubblico ai dati del Menu dismesso e verificare i permessi.
+- [ ] Proteggere lista e scontrini: attende conferma su accesso con account e condivisione dei dati esistenti.
