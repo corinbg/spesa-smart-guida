@@ -10,7 +10,10 @@ const validOutput = JSON.stringify({
     { supermercato: "Coop", totale_centesimi: 6500, affluenza: "media" },
     { supermercato: "Conad", totale_centesimi: 6400, affluenza: "bassa" },
     { supermercato: "Lidl", totale_centesimi: 5900, affluenza: "media" },
-  ],
+  ].map((store) => ({
+    ...store,
+    affluenza_oraria: Array.from({ length: 24 }, () => store.affluenza),
+  })),
 });
 
 describe("Confronto AI del totale spesa", () => {
@@ -21,6 +24,7 @@ describe("Confronto AI del totale spesa", () => {
       supermercato: "Esselunga",
       totalCents: 6480,
       crowd: "media",
+      hourlyCrowd: Array.from({ length: 24 }, () => "media"),
     });
   });
 
@@ -50,5 +54,25 @@ describe("Confronto AI del totale spesa", () => {
       giorno: "sabato",
       ora: "17:27",
     });
+  });
+
+  test("richiede un livello valido per tutte le 24 ore", () => {
+    const incomplete = JSON.parse(validOutput);
+    incomplete.negozi[0].affluenza_oraria.pop();
+    assert.throws(() => parseEstimateOutput(JSON.stringify(incomplete)));
+    const invalid = JSON.parse(validOutput);
+    invalid.negozi[0].affluenza_oraria[5] = "molta";
+    assert.throws(() => parseEstimateOutput(JSON.stringify(invalid)));
+  });
+
+  test("il badge usa la stessa previsione del grafico all'ora del calcolo", () => {
+    const output = JSON.parse(validOutput);
+    output.negozi[0].affluenza_oraria[14] = "alta";
+    assert.equal(parseEstimateOutput(JSON.stringify(output), "14:27").stores[0]?.crowd, "alta");
+    assert.equal(parseEstimateOutput(JSON.stringify(output), "00:00").stores[0]?.crowd, "media");
+    assert.equal(
+      parseEstimateOutput(JSON.stringify(output), "23:59").stores[0]?.hourlyCrowd.length,
+      24,
+    );
   });
 });

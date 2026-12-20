@@ -16,6 +16,7 @@ import {
 import { estimateShoppingTotal } from "@/lib/shopping-estimate.functions";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { HourlyCrowdChart } from "@/components/HourlyCrowdChart";
 import {
   Select,
   SelectContent,
@@ -66,11 +67,12 @@ export function ShoppingEstimate({ items }: { items: ShoppingItem[] }) {
   const selectedEstimate = result?.ok
     ? result.stores.find((store) => store.supermercato === supermercato)
     : undefined;
-  const otherEstimates = result?.ok && selectedEstimate
-    ? result.stores
-        .filter((store) => store.supermercato !== supermercato)
-        .sort((a, b) => a.totalCents - b.totalCents)
-    : [];
+  const otherEstimates =
+    result?.ok && selectedEstimate
+      ? result.stores
+          .filter((store) => store.supermercato !== supermercato)
+          .sort((a, b) => a.totalCents - b.totalCents)
+      : [];
 
   const onEstimate = () => {
     if (prodotti.length === 0) {
@@ -151,14 +153,24 @@ export function ShoppingEstimate({ items }: { items: ShoppingItem[] }) {
               <div className="mt-3 flex justify-center">
                 <CrowdBadge level={selectedEstimate.crowd} />
               </div>
+              {moment && (
+                <HourlyCrowdChart
+                  key={mutation.submittedAt}
+                  store={selectedEstimate}
+                  moment={moment}
+                />
+              )}
               <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-                Stima indicativa su {items.length} prodotti. Marche, formati e offerte possono cambiare il totale reale.
+                Stima indicativa su {items.length} prodotti. Marche, formati e offerte possono
+                cambiare il totale reale.
               </p>
             </div>
 
             <div className="mt-5">
               <h3 className="text-sm font-bold text-foreground">Negli altri supermercati</h3>
-              <p className="mt-0.5 text-xs text-muted-foreground">Ordinati dal totale stimato più basso.</p>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                Ordinati dal totale stimato più basso.
+              </p>
               <ul className="mt-3 divide-y divide-border rounded-2xl border border-border bg-card">
                 {otherEstimates.map((store) => {
                   const difference = store.totalCents - selectedEstimate.totalCents;
@@ -169,16 +181,29 @@ export function ShoppingEstimate({ items }: { items: ShoppingItem[] }) {
                     >
                       <div className="min-w-0">
                         <p className="font-bold text-foreground">{store.supermercato}</p>
-                        <p className={`mt-1 text-xs ${difference < 0 ? "font-bold text-primary" : "text-muted-foreground"}`}>
+                        <p
+                          className={`mt-1 text-xs ${difference < 0 ? "font-bold text-primary" : "text-muted-foreground"}`}
+                        >
                           {difference === 0
                             ? "Stesso totale stimato"
                             : `${formatEuro(Math.abs(difference))} ${difference < 0 ? "in meno" : "in più"}`}
                         </p>
                       </div>
                       <div className="flex shrink-0 flex-col items-end gap-2">
-                        <p className="text-lg font-extrabold text-foreground">{formatEuro(store.totalCents)}</p>
+                        <p className="text-lg font-extrabold text-foreground">
+                          {formatEuro(store.totalCents)}
+                        </p>
                         <CrowdBadge level={store.crowd} />
                       </div>
+                      {moment && (
+                        <div className="col-span-2 min-w-0">
+                          <HourlyCrowdChart
+                            key={mutation.submittedAt}
+                            store={store}
+                            moment={moment}
+                          />
+                        </div>
+                      )}
                     </li>
                   );
                 })}
@@ -187,7 +212,8 @@ export function ShoppingEstimate({ items }: { items: ShoppingItem[] }) {
                 <div className="mt-3 flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
                   <Clock3 className="mt-0.5 h-4 w-4 shrink-0" />
                   <p>
-                    Affluenza prevista per {moment.giorno} alle {moment.ora}. È una stima basata su giorno e ora, non un dato in tempo reale dai negozi.
+                    Affluenza prevista per {moment.giorno} alle {moment.ora}. È una stima basata su
+                    giorno e ora, non un dato in tempo reale dai negozi.
                   </p>
                 </div>
               )}

@@ -6,3 +6,4 @@
 - [x] Verificare confronto, ordinamento e aggiornamento nel browser senza modificare la lista attiva.
 - [x] Revocare l’accesso pubblico ai dati del Menu dismesso e verificare i permessi.
 - [ ] Proteggere lista e scontrini: attende conferma su accesso con account e condivisione dei dati esistenti.
+- [x] Aggiungere e verificare il grafico dell’affluenza prevista ora per ora per ogni supermercato.

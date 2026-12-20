@@ -1,25 +1,11 @@
 import { z } from "zod";
 
-export const SUPERMARKET_OPTIONS = [
-  "Esselunga",
-  "Iperal",
-  "Coop",
-  "Conad",
-  "Lidl",
-] as const;
+export const SUPERMARKET_OPTIONS = ["Esselunga", "Iperal", "Coop", "Conad", "Lidl"] as const;
 
 export const CROWD_LEVELS = ["bassa", "media", "alta"] as const;
 
 const momentSchema = z.object({
-  giorno: z.enum([
-    "lunedì",
-    "martedì",
-    "mercoledì",
-    "giovedì",
-    "venerdì",
-    "sabato",
-    "domenica",
-  ]),
+  giorno: z.enum(["lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato", "domenica"]),
   ora: z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/),
 });
 
@@ -46,6 +32,7 @@ const estimateOutputSchema = z.object({
         supermercato: z.enum(SUPERMARKET_OPTIONS),
         totale_centesimi: z.number().int().nonnegative().max(1_000_000),
         affluenza: z.enum(CROWD_LEVELS),
+        affluenza_oraria: z.array(z.enum(CROWD_LEVELS)).length(24),
       }),
     )
     .length(SUPERMARKET_OPTIONS.length),
@@ -59,6 +46,7 @@ export type StoreEstimate = {
   supermercato: EstimateInput["supermercato"];
   totalCents: number;
   crowd: CrowdLevel;
+  hourlyCrowd: CrowdLevel[];
 };
 
 export function getShoppingMoment(date: Date = new Date()): ShoppingMoment {
@@ -78,7 +66,7 @@ export function getShoppingMoment(date: Date = new Date()): ShoppingMoment {
   });
 }
 
-export function parseEstimateOutput(text: string): { stores: StoreEstimate[] } {
+export function parseEstimateOutput(text: string, ora?: string): { stores: StoreEstimate[] } {
   const parsed = estimateOutputSchema.parse(JSON.parse(text));
   const expectedStores = new Set<string>(SUPERMARKET_OPTIONS);
   const returnedStores = new Set<string>(parsed.negozi.map((store) => store.supermercato));
@@ -94,7 +82,10 @@ export function parseEstimateOutput(text: string): { stores: StoreEstimate[] } {
     stores: parsed.negozi.map((store) => ({
       supermercato: store.supermercato,
       totalCents: store.totale_centesimi,
-      crowd: store.affluenza,
+      crowd: ora
+        ? (store.affluenza_oraria[Number(ora.split(":")[0])] ?? store.affluenza)
+        : store.affluenza,
+      hourlyCrowd: store.affluenza_oraria,
     })),
   };
 }
