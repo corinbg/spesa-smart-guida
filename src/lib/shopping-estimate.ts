@@ -81,7 +81,7 @@ export function getShoppingMoment(date: Date = new Date()): ShoppingMoment {
 export function parseEstimateOutput(text: string): { stores: StoreEstimate[] } {
   const parsed = estimateOutputSchema.parse(JSON.parse(text));
   const expectedStores = new Set<string>(SUPERMARKET_OPTIONS);
-  const returnedStores = new Set(parsed.negozi.map((store) => store.supermercato));
+  const returnedStores = new Set<string>(parsed.negozi.map((store) => store.supermercato));
 
   if (
     returnedStores.size !== expectedStores.size ||

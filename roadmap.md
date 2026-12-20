@@ -1,6 +1,6 @@
 - [x] Aggiungere il selettore dei supermercati con Esselunga e Iperal in cima.
 - [x] Calcolare con AI un unico totale stimato dai prodotti attivi, senza prezzi per articolo.
 - [x] Verificare la stima reale e il cambio negozio senza modificare la lista attiva.
-- [ ] Confrontare in un'unica risposta AI i totali degli altri supermercati.
-- [ ] Mostrare per ogni negozio l'affluenza prevista a giorno e ora correnti, senza presentarla come dato live.
-- [ ] Verificare confronto, ordinamento e aggiornamento nel browser senza modificare la lista attiva.
+- [x] Confrontare in un'unica risposta AI i totali degli altri supermercati.
+- [x] Mostrare per ogni negozio l'affluenza prevista a giorno e ora correnti, senza presentarla come dato live.
+- [x] Verificare confronto, ordinamento e aggiornamento nel browser senza modificare la lista attiva.
